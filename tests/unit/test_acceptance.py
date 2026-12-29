@@ -1,4 +1,4 @@
-"""PRD-CH47 acceptance criteria that run offline on the synthetic travel test set."""
+"""Acceptance criteria that run offline on the synthetic travel test set."""
 
 import time
 

@@ -1,7 +1,6 @@
 """HTTP API for the routing project. Swagger UI at /docs, OpenAPI at /openapi.json.
 
 Callers identify themselves with the X-Principal header set by the gateway; roles decide access.
-PRD: PRD-CH47-MODEL-ROUTING-LATENCY.
 """
 
 from __future__ import annotations
@@ -42,8 +41,7 @@ app = FastAPI(
     title="Model Routing for Latency and Quality (ch47)",
     version="0.1.0",
     description="Routes simple travel questions to a small model and complex ones to a large model, falls back "
-                "when the small answer fails its check, and rolls out rule changes in stages with a one-step rollback. "
-                "PRD: PRD-CH47-MODEL-ROUTING-LATENCY.",
+                "when the small answer fails its check, and rolls out rule changes in stages with a one-step rollback.",
     lifespan=lifespan,
 )
 

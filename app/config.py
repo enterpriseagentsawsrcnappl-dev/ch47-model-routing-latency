@@ -14,7 +14,7 @@ class Settings(BaseSettings):
     bedrock_large_model_id: str = "anthropic.claude-3-5-sonnet-20241022-v2:0"
     aws_region: str = "us-east-1"
     quality_floor: float = 60.0              # small-model answers below this score fall back to the large model
-    rollback_budget_s: float = 120.0         # PRD: rule rollback must take under 2 minutes
+    rollback_budget_s: float = 120.0         # rule rollback must take under 2 minutes
 
 
 @lru_cache

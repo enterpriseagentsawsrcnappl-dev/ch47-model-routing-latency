@@ -5,8 +5,6 @@ model. If the small answer fails its quality check, or the small model raises an
 back to the large model. Routing rules are versioned, rolled out in stages (10%, then 100%), and can be
 rolled back in one step.
 
-PRD: [PRD-CH47-MODEL-ROUTING-LATENCY](../../PRDs/PRD-CH47-MODEL-ROUTING-LATENCY.md)
-
 ## Architecture
 
 - `app/tools.py`: the classifier (rules plus a small score: several asks, a long question, complex keywords),
@@ -51,6 +49,62 @@ Swagger UI: `/docs`. OpenAPI: `/openapi.json`. Errors use `{"code", "message"}`.
 - `route.classify(question)`: simple or complex with the active rule (read only).
 - `answer.route(principal_id, question)`: answer through the router (customer, platform or product role).
 - `report.latency(principal_id)`: per-route report (platform or product role).
+
+## Architecture and flow diagrams
+
+Short forms are below. Full versions are in `docs/`.
+
+```mermaid
+flowchart LR
+    Client["HTTP client"] --> API["app/main.py routes"]
+    Host["MCP host"] --> MCP["app/mcp_server.py tools"]
+    API --> Router["app/agent.py RouterAgent"]
+    MCP --> Router
+    Router --> Tiers["app/llm.py small and large tiers"]
+    Router --> Tools["app/tools.py rules and rollout"]
+    Tools --> Store["app/store.py Store"]
+```
+
+```mermaid
+sequenceDiagram
+    participant C as Client
+    participant API as app/main.py
+    participant R as RouterAgent
+    participant T as Tiers
+    C->>API: POST /v1/answers (X-Principal)
+    API->>R: answer(principal, question)
+    R->>T: small tier, or large tier on fallback
+    R-->>API: route, latency_ms, quality
+    API-->>C: 200 AnswerOut
+```
+
+```mermaid
+stateDiagram-v2
+    [*] --> Classify
+    Classify --> SmallAttempt: simple
+    Classify --> LargeAnswer: complex
+    SmallAttempt --> SmallAnswer: quality ok
+    SmallAttempt --> FallbackLarge: error or failed check
+    SmallAnswer --> [*]
+    FallbackLarge --> [*]
+    LargeAnswer --> [*]
+```
+
+```mermaid
+sequenceDiagram
+    participant Host as MCP host
+    participant Srv as app/mcp_server.py
+    participant R as RouterAgent
+    Host->>Srv: answer.route (principal_id, question)
+    Srv->>R: answer, authorize(answer roles)
+    R-->>Srv: route and answer, or AccessDenied
+    Srv-->>Host: result or tool error
+```
+
+- [Architecture](docs/architecture.md)
+- [Request flow](docs/request-flow.md)
+- [Agentic flow](docs/agentic-flow.md)
+- [MCP and agent invocations](docs/mcp-agent-invocations.md)
 
 ## Run with Docker Compose
 
